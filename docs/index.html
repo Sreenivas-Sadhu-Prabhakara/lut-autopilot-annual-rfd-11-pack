@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>LUT Autopilot (annual RFD-11 pack) · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for Indian exporters: tracks each GSTIN's Letter of Undertaking (FORM GST RFD-11) by financial year, alerts in March before it lapses, builds the complete RFD-11 submission pack, and finds export invoices raised without LUT cover.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> LUT Autopilot <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exporters · India · GST</p>
+    <h1>LUT Autopilot: the annual RFD-11 Letter of Undertaking, handled</h1>
+    <p class="lede">An exporter's Letter of Undertaking covers one GSTIN for one financial year. Forget to furnish the new one and every export invoice from 1 April has to carry IGST, cash that sits with the government until a refund comes through. This tool tracks each registration's LUT, raises the alert in March, and builds the complete RFD-11 pack so filing takes ten minutes.</p>
+    <div class="who">
+      <span class="pill">First-time and small exporters, part-time accountants</span>
+      <span class="pill reg">CGST Rules r. 96A · IGST Act s. 16 · Notfn. 37/2017-CT</span>
+      <span class="pill">One binary, runs on your own machine</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p><strong>It keeps the LUT history per GSTIN.</strong> For each GST registration that exports: the financial year each LUT was furnished for, the ARN on the acknowledgement, and the day it was filed. An exporter registered in two states furnishes two LUTs, so each GSTIN is its own entity. The GSTIN's check character is verified on entry, which catches most typing mistakes before they reach the portal.</p>
+    <p><strong>It answers one question per registration:</strong> on this day, can we invoice an export without IGST? Covered, renewal due, renewed, lapsed, missing, not exporting, or not eligible. Look ahead to 1 April to see what will lapse.</p>
+    <p><strong>It alerts in March.</strong> From 1 March (you can move it) a covered registration with no LUT on record for the coming year turns amber, and red for the last seven days. An alert bar sits above everything. The tool can also write a calendar file with the alert and 31 March for each registration for the next three years, so the reminder reaches your phone even when the tool is not open.</p>
+    <p><strong>It builds the RFD-11 pack.</strong> One page with everything the portal form asks for: the registered person's details, the previous year's LUT reference, a plain-language reading of the three undertakings, both witnesses' names, addresses and occupations, the signatory and place, and the portal steps. It is checked before you file. A missing witness, two witnesses with the same name, or no signatory blocks it. A witness who is also the signatory gets a warning. Copy it or download it as text.</p>
+    <p><strong>It finds invoices raised without cover.</strong> Paste a list of export invoices (number, date, taxable value, IGST rate) and it marks each one covered or not, with the reason. An invoice dated in April before the new LUT was filed is not covered. It also adds up the IGST those invoices should have carried, in exact paise.</p>
+
+    <h2>Worked example</h2>
+    <p>Udyog Exports LLP, GSTIN <code>27AAPFU0939F1ZV</code>, furnished its 2026-27 LUT on 3 April 2026 (ARN <code>AD270426000456B</code>). The alert is set to 30 days.</p>
+    <ul>
+      <li><strong>28 February 2027:</strong> <em>Covered to 31 March 2027.</em> Green, 31 days left. Alert starts 1 March 2027.</li>
+      <li><strong>10 March 2027:</strong> <em>Renew for 2027-28: 21 days left.</em> Amber, and the alert bar is up. The <em>Pack</em> button opens the 2027-28 pack, which refers back to the 2026-27 ARN.</li>
+      <li><strong>25 March 2027</strong>, still not filed: red, 6 days left.</li>
+      <li><strong>1 April 2027</strong>, still not filed: <em>No LUT for 2027-28: last year's has lapsed.</em></li>
+    </ul>
+    <p>Suppose the 2027-28 LUT is finally furnished on 10 April 2027 and three invoices went out that month:</p>
+    <pre>EXP/2027-28/001, 2027-04-02, "4,50,000", 18
+EXP/2027-28/002, 2027-04-08, "1,20,000.50", 12
+EXP/2027-28/003, 2027-04-12, "2,00,000", 18
+
+001  not covered: dated before the 2027-28 LUT was filed on 2027-04-10
+002  not covered: dated before the 2027-28 LUT was filed on 2027-04-10
+003  covered by the 2027-28 LUT, filed 2027-04-10
+
+IGST exposed = 18% × ₹4,50,000 + 12% × ₹1,20,000.50 = ₹81,000.00 + ₹14,400.06 = ₹95,400.06</pre>
+    <p>Arithmetic is in integer paise and rounds half up to the paisa on each invoice. The rate is whatever you type for each line. The default for lines without a rate is a placeholder you set, not a rate the tool knows for your goods.</p>
+
+    <h2>The rules it implements</h2>
+    <h3>Export without IGST needs an LUT or a bond, first</h3>
+    <p>Under <strong>section 16 of the Integrated Goods and Services Tax Act, 2017</strong>, an export is a zero-rated supply. An exporter may export without paying integrated tax, under a bond or a Letter of Undertaking. <strong>Rule 96A of the Central Goods and Services Tax Rules, 2017</strong> says that bond or LUT, in <strong>FORM GST RFD-11</strong>, must be furnished <em>prior to export</em>. That is why the tool treats an LUT as covering exports only from the day it was filed. An invoice dated earlier in the same year is not covered.</p>
+    <h3>What the exporter undertakes</h3>
+    <p>Rule 96A(1): to pay the tax due with interest if the goods are not exported within three months of the invoice date, or the payment for services is not received in convertible foreign exchange (or rupees where the RBI permits) within one year. Further time may be allowed. The tax is payable within fifteen days after the period runs out. The pack restates this in plain language. The portal shows the statutory wording as tick boxes, and that wording governs.</p>
+    <h3>One financial year at a time, and who may use it</h3>
+    <p><strong>Notification No. 37/2017–Central Tax</strong> (4 October 2017) extended the LUT to all registered persons except those prosecuted for an offence where the tax evaded exceeds ₹250 lakh. It also made an LUT valid for the whole financial year in which it is tendered. Hence the 31 March boundary, and hence the eligibility checkbox. If it is ticked, the tool shows <em>bond needed</em> and builds no ready pack.</p>
+    <h3>The invoice endorsement</h3>
+    <p><strong>Rule 46</strong> of the CGST Rules requires an export invoice to be endorsed as a supply for export under bond or LUT without payment of integrated tax. The pack quotes the usual form and asks you to check the current wording.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre>git clone https://github.com/Sreenivas-Sadhu-Prabhakara/lut-autopilot-annual-rfd-11-pack
+cd lut-autopilot-annual-rfd-11-pack
+go build -o lut-autopilot-annual-rfd-11-pack .
+./lut-autopilot-annual-rfd-11-pack
+
+# choose a different port or data file
+./lut-autopilot-annual-rfd-11-pack -addr 127.0.0.1:8163 -data ~/lut.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. Add each GSTIN with its signatory and two witnesses, record the ARN of the last LUT you filed, and the status board does the rest.</p>
+
+    <h2>What it stores</h2>
+    <p>One JSON file at the path given by <code>-data</code>, written with owner-only permissions and atomically (a temporary file, then a rename). It holds GSTINs, names, addresses of witnesses, and ARNs. Back it up by copying that one file. The tool binds to loopback and makes <strong>no outbound network call</strong>. It has no account, no telemetry and no connection to the GST portal. It files nothing: you paste the pack into the portal yourself.</p>
+
+    <div class="featgrid">
+      <div class="feat"><h3>Status per GSTIN</h3><p>Covered, renewal due, renewed, lapsed, missing, not exporting or not eligible, on any day you ask about.</p></div>
+      <div class="feat"><h3>March alert</h3><p>From 1 March by default, red for the final week, with an alert bar and a calendar file for the next three years.</p></div>
+      <div class="feat"><h3>RFD-11 pack</h3><p>Undertaking, two witnesses, previous year's ARN, signatory and portal steps, checked for gaps before you file.</p></div>
+      <div class="feat"><h3>Invoice cover check</h3><p>Every export invoice marked covered or not, and the IGST the uncovered ones should have carried, in exact paise.</p></div>
+    </div>
+
+    <h2>Scope and accuracy</h2>
+    <div class="note">
+      <p>This is a planning aid, not legal advice and not a filing service. It does not log in to the GST portal, check that a GSTIN is active, or read your returns. It does not decide what to do about an invoice raised without cover: paying IGST and claiming a refund, or anything else, is a matter for your accountant. It does not track the rule 96A three-month and one-year deadlines on individual shipments.</p>
+      <p>The undertaking text is a plain-language reading, not the statutory form. The portal menu path, the invoice endorsement wording and the ₹250 lakh eligibility threshold are stated as we understand them and marked <em>check current rules</em> in the tool. The IGST rate in the invoice check is always yours to enter.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

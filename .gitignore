@@ -1,0 +1,19 @@
+# the built binary
+/lut-autopilot-annual-rfd-11-pack
+/lut-autopilot-annual-rfd-11-pack.exe
+
+# the register — GSTINs, signatories and witnesses of real businesses, never commit them
+*-data.json
+*-data.json.tmp-*
+*.ics
+rfd-11-pack-*.txt
+
+# scratch space for local test runs
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/

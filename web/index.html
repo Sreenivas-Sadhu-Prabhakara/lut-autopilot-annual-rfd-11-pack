@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>LUT Autopilot (annual RFD-11 pack) · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> LUT Autopilot <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag datafile" id="data-file" title="Where your register is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Exporters · India · GST</p>
+    <h1>Never ship a zero-rated export without a live LUT</h1>
+    <p class="lede">A Letter of Undertaking in FORM GST RFD-11 covers one GSTIN for one financial year. Miss the renewal and every export invoice from 1 April has to carry IGST. Track each registration's LUT, get the alert in March, and generate the complete RFD-11 pack to paste into the portal.</p>
+    <div class="who">
+      <span class="pill">Small exporters and their accountants</span>
+      <span class="pill reg">CGST Rules r. 96A · IGST Act s. 16 · RFD-11</span>
+      <span class="pill">Runs on your machine</span>
+    </div>
+  </section>
+
+  <div class="alertbar" id="alertbar" role="alert" hidden></div>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="status" aria-pressed="true">LUT status</button>
+    <button type="button" data-tab="entities" aria-pressed="false">Entities &amp; filed LUTs</button>
+    <button type="button" data-tab="pack" aria-pressed="false">RFD-11 pack</button>
+    <button type="button" data-tab="invoices" aria-pressed="false">Invoice cover check</button>
+    <button type="button" data-tab="settings" aria-pressed="false">Settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── status ───────── -->
+  <section class="card panel" id="panel-status">
+    <h2>Which registrations can export without IGST today?</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="asof">As of <span class="hint">leave at today, or look ahead to 1 April</span></label>
+        <input type="date" id="asof">
+      </div>
+      <div class="field">
+        <label>Calendar reminders <span class="hint">the March alert and 31 March, for the next three years</span></label>
+        <a class="btn ghost" id="ics-link" href="api/calendar.ics" download>Download .ics</a>
+      </div>
+    </div>
+    <div class="counts" id="counts"></div>
+    <div class="tablewrap">
+      <table class="breakdown board" id="board">
+        <thead>
+          <tr><th>Status</th><th>Entity</th><th>LUT in force</th><th class="num">Days left</th><th>What to do</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="board-empty" hidden>No entities yet. Add your GST registration under Entities &amp; filed LUTs, then record the ARN of the LUT you last filed.</p>
+    <p class="note">An LUT covers exports from the day it is furnished to 31 March of the year it was furnished for. Red means no LUT is in force on that day, or fewer than seven days remain with no renewal on record. Amber means the renewal alert is on.</p>
+  </section>
+
+  <!-- ───────── entities ───────── -->
+  <section class="card panel" id="panel-entities" hidden>
+    <h2>Entities</h2>
+    <p class="hint">An LUT is furnished per GSTIN. If you are registered in two states, add each registration separately.</p>
+    <div id="entity-list"></div>
+
+    <h3 class="sub" id="entity-form-title">Add an entity</h3>
+    <form id="entity-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="e-gstin">GSTIN</label>
+          <input type="text" id="e-gstin" maxlength="20" autocomplete="off" spellcheck="false" required>
+        </div>
+        <div class="field">
+          <label for="e-legal">Legal name <span class="hint">as on the registration</span></label>
+          <input type="text" id="e-legal" required>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="e-trade">Trade name <span class="hint">optional</span></label>
+          <input type="text" id="e-trade">
+        </div>
+        <div class="field">
+          <label for="e-place">Place of signing</label>
+          <input type="text" id="e-place">
+        </div>
+      </div>
+      <div class="field">
+        <label for="e-address">Principal place of business</label>
+        <input type="text" id="e-address">
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="e-sig-name">Authorised signatory</label>
+          <input type="text" id="e-sig-name">
+        </div>
+        <div class="field">
+          <label for="e-sig-desig">Designation</label>
+          <input type="text" id="e-sig-desig">
+        </div>
+      </div>
+      <fieldset class="witness">
+        <legend>Witness 1</legend>
+        <div class="row3">
+          <div class="field"><label for="w1-name">Name</label><input type="text" id="w1-name"></div>
+          <div class="field"><label for="w1-address">Address</label><input type="text" id="w1-address"></div>
+          <div class="field"><label for="w1-occ">Occupation</label><input type="text" id="w1-occ"></div>
+        </div>
+      </fieldset>
+      <fieldset class="witness">
+        <legend>Witness 2</legend>
+        <div class="row3">
+          <div class="field"><label for="w2-name">Name</label><input type="text" id="w2-name"></div>
+          <div class="field"><label for="w2-address">Address</label><input type="text" id="w2-address"></div>
+          <div class="field"><label for="w2-occ">Occupation</label><input type="text" id="w2-occ"></div>
+        </div>
+      </fieldset>
+      <div class="checks">
+        <label><input type="checkbox" id="e-dormant"> This registration is not exporting at present</label>
+        <label><input type="checkbox" id="e-prosecuted"> Prosecuted for an offence where the tax evaded exceeds ₹250 lakh <span class="hint">(an LUT is then not available; a bond is needed)</span></label>
+      </div>
+      <div class="btnrow">
+        <button type="submit" class="btn primary">Save entity</button>
+        <button type="button" class="btn ghost" id="entity-reset">Clear form</button>
+      </div>
+    </form>
+
+    <h3 class="sub">Record a filed LUT</h3>
+    <p class="hint">Copy these from the acknowledgement the portal gave you. The filing date matters: exports dated before it are not covered.</p>
+    <form id="filing-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="f-entity">Entity</label>
+          <select id="f-entity"></select>
+        </div>
+        <div class="field">
+          <label for="f-fy">Financial year</label>
+          <select id="f-fy"></select>
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label for="f-arn">ARN</label>
+          <input type="text" id="f-arn" maxlength="24" autocomplete="off" spellcheck="false">
+        </div>
+        <div class="field">
+          <label for="f-date">Filed on</label>
+          <input type="date" id="f-date">
+        </div>
+      </div>
+      <div class="field">
+        <label for="f-note">Note <span class="hint">optional, e.g. where the acknowledgement PDF is kept</span></label>
+        <input type="text" id="f-note">
+      </div>
+      <div class="btnrow"><button type="submit" class="btn primary">Record LUT</button></div>
+    </form>
+  </section>
+
+  <!-- ───────── pack ───────── -->
+  <section class="card panel" id="panel-pack" hidden>
+    <h2>RFD-11 submission pack</h2>
+    <div class="row2">
+      <div class="field">
+        <label for="p-entity">Entity</label>
+        <select id="p-entity"></select>
+      </div>
+      <div class="field">
+        <label for="p-fy">For financial year</label>
+        <select id="p-fy"></select>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button type="button" class="btn primary" id="p-build">Build the pack</button>
+      <button type="button" class="btn ghost" id="p-copy" disabled>Copy text</button>
+      <a class="btn ghost" id="p-download" href="#" download hidden>Download .txt</a>
+    </div>
+    <div id="p-result"></div>
+  </section>
+
+  <!-- ───────── invoices ───────── -->
+  <section class="card panel" id="panel-invoices" hidden>
+    <h2>Were any export invoices raised without LUT cover?</h2>
+    <p class="hint">Paste one invoice per line: <code>invoice number, date (YYYY-MM-DD), taxable value in ₹, IGST rate %</code>. The rate column is optional. Copy rows straight from a spreadsheet, or type them comma-separated with any amount that has commas in quotes.</p>
+    <div class="row2">
+      <div class="field">
+        <label for="i-entity">Entity</label>
+        <select id="i-entity"></select>
+      </div>
+      <div class="field">
+        <label for="i-rate">IGST rate when a line gives none <span class="hint">check your HSN/SAC rate</span></label>
+        <div class="inp has-suf"><input type="text" id="i-rate" inputmode="decimal"><span class="suf">%</span></div>
+      </div>
+    </div>
+    <div class="field">
+      <label for="i-text">Invoices</label>
+      <textarea id="i-text" rows="7" spellcheck="false" placeholder="EXP/2026-27/001, 2026-04-03, 4,50,000, 18"></textarea>
+    </div>
+    <div class="btnrow"><button type="button" class="btn primary" id="i-check">Check cover</button></div>
+    <div id="i-result"></div>
+    <p class="note">An uncovered invoice should have charged IGST, or gone under a bond. What to do about one already raised (pay the IGST and claim a refund, revise, or something else) is a question for your accountant; this only finds them and sizes the amount.</p>
+  </section>
+
+  <!-- ───────── settings ───────── -->
+  <section class="card panel" id="panel-settings" hidden>
+    <h2>Settings</h2>
+    <form id="settings-form" novalidate>
+      <div class="row2">
+        <div class="field">
+          <label for="s-days">Start the renewal alert this many days before 31 March <span class="hint">30 = 1 March</span></label>
+          <input type="number" id="s-days" min="1" max="180" step="1">
+        </div>
+        <div class="field">
+          <label for="s-rate">Default IGST rate for the invoice check <span class="hint">a placeholder, not a rate this tool knows</span></label>
+          <div class="inp has-suf"><input type="text" id="s-rate" inputmode="decimal"><span class="suf">%</span></div>
+        </div>
+      </div>
+      <div class="btnrow"><button type="submit" class="btn primary">Save settings</button></div>
+    </form>
+    <p class="note">Everything is kept in one JSON file on this machine: <code id="data-file-2"></code>. Back it up by copying that file. Nothing is sent anywhere, and nothing is filed on your behalf.</p>
+  </section>
+
+  <p class="note">Planning aid, not legal advice. It knows only what you typed in. Confirm the current rules on the GST portal and with your jurisdictional officer before you act.</p>
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span>Local tool · nothing leaves this machine</span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>
