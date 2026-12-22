@@ -26,7 +26,7 @@ First-time and small GST-registered exporters, of goods or services, and the par
 |---|---|
 | IGST Act 2017, section 16: export is a zero-rated supply; export without paying IGST under bond or LUT | The premise. Status means "can we invoice an export without IGST today?" |
 | CGST Rules 2017, rule 96A: bond or LUT in FORM GST RFD-11, furnished *prior to export* | Cover starts on the filing date. Invoices dated earlier are flagged as uncovered. |
-| Rule 96A(1): pay tax plus interest if goods are not exported within 3 months, or service payment is not received within 1 year (extendable), within 15 days after | Restated in plain language in the pack's undertaking section. |
+| [Rule 96A(1)](https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter10/rule96a_v1.00.html): pay tax plus interest, within 15 days after the limit. Goods: not exported within 3 months of the invoice. Services: payment not received within 1 year or the FEMA period with any extension, whichever is later (**from 10 July 2024**, Notification No. 12/2024–Central Tax; 1 year before that). The Commissioner may allow more time | Restated in plain language in the pack's undertaking section. |
 | Notification No. 37/2017–Central Tax (4 Oct 2017): LUT valid for the financial year it is tendered in; not available to persons prosecuted where tax evaded exceeds ₹250 lakh | 31 March boundary; March alert; eligibility checkbox shows "bond needed" and blocks the pack. *Check current rules.* |
 | CGST Rules, rule 46: export invoice endorsement for supplies under bond or LUT | The pack quotes the usual endorsement wording. *Check current wording.* |
 | GSTIN structure: state code, PAN, entity number, check character | Shape and base-36 check character validated. Verified against the published sample `27AAPFU0939F1ZV`. |
@@ -54,7 +54,7 @@ Layout: `main.go` (flags), `server.go` (JSON API and embedded `web/`), `store.go
 - **Marked "check current rules":** the portal menu path, the rule 46 endorsement wording and the ₹250 lakh eligibility threshold. They are stated as we understand them. Menus and wording change.
 - **No IGST rates are built in.** The rate for each invoice is yours. The default (18%) is a placeholder you can change in Settings, labelled "check your HSN/SAC rate".
 - **Same-day filing counts as cover.** An invoice dated the same day as the LUT filing is treated as covered. If the timing matters, keep the acknowledgement's timestamp.
-- **Not tracked:** the per-shipment rule 96A deadlines (3 months / 1 year), refund claims, bonds and bank guarantees, and what to do about an invoice raised without cover. That last one is your accountant's call.
+- **Not tracked:** the per-shipment rule 96A deadlines (3 months for goods; 1 year or the FEMA period, whichever is later, for services), refund claims, bonds and bank guarantees, and what to do about an invoice raised without cover. That last one is your accountant's call.
 - **Judgement calls made in this build:** an LUT for a year may be recorded as filed up to 90 days before that year starts, since some exporters file in March. The alert defaults to 30 days before 31 March, which is 1 March. "Red" means the last seven days.
 - **Data stays local:** one JSON file holding GSTINs, signatory and witness names and addresses, and ARNs. Do not commit it. `*-data.json` is git-ignored.
 

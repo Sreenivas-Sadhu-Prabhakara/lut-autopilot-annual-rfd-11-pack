@@ -38,8 +38,13 @@ type Pack struct {
 // Undertakings paraphrases what the LUT binds the exporter to under rule 96A(1)
 // of the CGST Rules, 2017. The portal shows its own wording as tick boxes;
 // this is the plain-language version to read before ticking them.
+//
+// The limit for services, "one year or the FEMA period, whichever is later",
+// is clause (b) as substituted from 10 July 2024 by Notification No. 12/2024 -
+// Central Tax. Before that it was one year.
+// Source: https://taxinformation.cbic.gov.in/content/html/tax_repository/gst/rules/cgst_rules/active/chapter10/rule96a_v1.00.html
 var Undertakings = []string{
-	"to export the goods within three months from the date of the export invoice, or within any further period the Commissioner allows; and, for services, to receive payment in convertible foreign exchange (or in Indian rupees where the RBI permits) within one year from the date of the invoice, or any further period allowed;",
+	"to export the goods within three months from the date of the export invoice, or within any further period the Commissioner allows; and, for services, to receive payment in convertible foreign exchange (or in Indian rupees where the RBI permits) within one year from the date of the invoice, or within the period allowed under FEMA including any extension the RBI permits, whichever is later, or within any further period the Commissioner allows;",
 	"to observe all the provisions of the GST law and rules in respect of exports made without payment of integrated tax;",
 	"to pay the tax due, with interest, within fifteen days after those periods run out, if the goods are not exported or the payment for the services is not received in time.",
 }

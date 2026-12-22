@@ -106,6 +106,21 @@ func TestPackIneligibleExistingAndGapInHistory(t *testing.T) {
 	}
 }
 
+// Since 10 July 2024 a service exporter has the FEMA period where it is longer
+// than a year; the goods limit is still three months.
+func TestUndertakingGivesTheLaterOfOneYearAndFEMA(t *testing.T) {
+	text := registerWith(t).Entities[0].BuildPack(2027, d(t, "2027-03-01")).Text
+	for _, want := range []string{
+		"goods within three months",
+		"one year from the date of the invoice, or within the period allowed under FEMA including any extension the RBI permits, whichever is later",
+		"within fifteen days after",
+	} {
+		if !strings.Contains(text, want) {
+			t.Errorf("pack lacks %q", want)
+		}
+	}
+}
+
 func TestParseInvoices(t *testing.T) {
 	text := "Invoice,Date,Value,Rate\n" +
 		"EXP/001, 2026-03-28, \"1,00,000\", 18\n" +
@@ -158,7 +173,7 @@ func TestCheckInvoicesExposure(t *testing.T) {
 	invs, _, _ := ParseInvoices(
 		"EXP/101,2026-03-28,100000\n"+ // covered by 2025-26
 			"EXP/102,2026-04-01,100000\n"+ // new year, LUT not yet filed
-			"EXP/103,2026-04-09,50000.50,12\n"+ // still before filing
+			"EXP/103,2026-04-09,50000.50,5\n"+ // still before filing
 			"EXP/104,2026-04-10,200000\n"+ // filed that day: covered
 			"EXP/105,2025-04-01,10000\n", // day before the first LUT
 		1800)
@@ -175,9 +190,9 @@ func TestCheckInvoicesExposure(t *testing.T) {
 	if !strings.Contains(x.Rows[4].Reason, "No LUT for 2025-26") && !strings.Contains(x.Rows[4].Reason, "before the 2025-26 LUT") {
 		t.Errorf("reason: %s", x.Rows[4].Reason)
 	}
-	// Exposed: 18% of 1,00,000 + 12% of 50,000.50 + 18% of 10,000
-	// = 18,000 + 6,000.06 + 1,800 = 25,800.06
-	if x.UncoveredIGST != 2580006 || x.UncoveredCount != 3 || x.CoveredCount != 2 {
+	// Exposed: 18% of 1,00,000 + 5% of 50,000.50 + 18% of 10,000
+	// = 18,000 + 2,500.03 (2,500.025 rounded half up) + 1,800 = 22,300.03
+	if x.UncoveredIGST != 2230003 || x.UncoveredCount != 3 || x.CoveredCount != 2 {
 		t.Errorf("totals: %+v", x)
 	}
 	if x.UncoveredValue != 16000050 || x.CoveredValue != 30000000 {
@@ -186,7 +201,7 @@ func TestCheckInvoicesExposure(t *testing.T) {
 	if x.Rows[0].Exposed != 0 || x.Rows[0].IGST != 1800000 {
 		t.Errorf("covered row should show IGST but zero exposure: %+v", x.Rows[0])
 	}
-	if x.Text["uncoveredIgst"] != "₹25,800.06" {
+	if x.Text["uncoveredIgst"] != "₹22,300.03" {
 		t.Errorf("formatted: %s", x.Text["uncoveredIgst"])
 	}
 
@@ -251,14 +266,14 @@ func TestDocsWorkedExample(t *testing.T) {
 
 	invs, warnings, err := ParseInvoices(
 		"EXP/2027-28/001, 2027-04-02, \"4,50,000\", 18\n"+
-			"EXP/2027-28/002, 2027-04-08, \"1,20,000.50\", 12\n"+
+			"EXP/2027-28/002, 2027-04-08, \"1,20,000.50\", 5\n"+
 			"EXP/2027-28/003, 2027-04-12, \"2,00,000\", 18\n", 1800)
 	if err != nil || len(warnings) != 0 {
 		t.Fatal(err, warnings)
 	}
 	e, _ := r.RecordFiling(sample, filing(t, 2027, "AD270427000789C", "2027-04-10"))
 	x := e.CheckInvoices(invs)
-	if x.Text["uncoveredIgst"] != "₹95,400.06" || x.UncoveredCount != 2 || !x.Rows[2].Covered {
+	if x.Text["uncoveredIgst"] != "₹87,000.03" || x.UncoveredCount != 2 || !x.Rows[2].Covered {
 		t.Errorf("worked example: %+v", x)
 	}
 }
