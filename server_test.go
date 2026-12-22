@@ -236,3 +236,18 @@ func TestSecurityHeaders(t *testing.T) {
 		}
 	}
 }
+
+// The example shown in the empty invoice box must be one the tool accepts.
+func TestTheInvoicePlaceholderIsReadable(t *testing.T) {
+	page, err := webFiles.ReadFile("web/index.html")
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, after, _ := strings.Cut(string(page), `id="i-text"`)
+	_, after, _ = strings.Cut(after, `placeholder="`)
+	example, _, _ := strings.Cut(after, `"`)
+	invoices, warnings, err := lut.ParseInvoices(example, 1800)
+	if err != nil || len(warnings) != 0 || len(invoices) != 1 || invoices[0].Value != 45000000 {
+		t.Errorf("%q gave %+v, %v, %v", example, invoices, warnings, err)
+	}
+}

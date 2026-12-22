@@ -19,6 +19,14 @@
   function byId(id) { return document.getElementById(id); }
   function val(id) { return byId(id).value.trim(); }
 
+  // On a phone each row is stacked, so every cell carries its column's name.
+  function labelCells(table) {
+    var names = Array.prototype.map.call(table.tHead.rows[0].cells, function (th) { return th.textContent; });
+    Array.prototype.forEach.call(table.tBodies[0].rows, function (tr) {
+      Array.prototype.forEach.call(tr.cells, function (cell, i) { cell.setAttribute("data-label", names[i]); });
+    });
+  }
+
   function flash(message, level) {
     var box = byId("flash");
     box.textContent = message || "";
@@ -166,6 +174,7 @@
       tr.appendChild(acts);
       body.appendChild(tr);
     });
+    labelCells(byId("board"));
     byId("board-empty").hidden = board.rows.length > 0;
     byId("board").hidden = board.rows.length === 0;
 
@@ -271,6 +280,7 @@
           tb.appendChild(tr);
         });
         t.appendChild(tb);
+        labelCells(t);
         card.appendChild(t);
       }
       list.appendChild(card);
@@ -314,7 +324,9 @@
         });
         out.appendChild(ul);
       }
-      out.appendChild(el("pre", "pack", p.text));
+      var pre = el("pre", "pack", p.text);
+      pre.tabIndex = 0;
+      out.appendChild(pre);
       lastPackText = p.text;
       byId("p-copy").disabled = false;
       var dl = byId("p-download");
@@ -354,9 +366,10 @@
     clear(out);
     var top = el("div", "result-primary");
     top.appendChild(el("div", "k", "IGST on invoices with no LUT cover"));
-    top.appendChild(el("div", "v", x.text.uncoveredIgst));
+    top.appendChild(el("div", "v", x.rows.length ? x.text.uncoveredIgst : "Nothing checked"));
     top.appendChild(el("div", "sub", x.uncoveredCount + " uncovered (taxable " + x.text.uncoveredValue + "), " +
-      x.coveredCount + " covered (taxable " + x.text.coveredValue + ")"));
+      x.coveredCount + " covered (taxable " + x.text.coveredValue + ")" +
+      (x.warnings.length ? ". " + x.warnings.length + " line(s) skipped and not counted here." : "")));
     out.appendChild(top);
     if (x.warnings.length) {
       var ul = el("ul", "issues");
@@ -365,6 +378,7 @@
     }
     if (!x.rows.length) return;
     var wrap = el("div", "tablewrap");
+    wrap.tabIndex = 0;
     var t = el("table", "breakdown board");
     var hr = el("tr");
     [["Invoice", ""], ["Date", ""], ["Taxable", "num"], ["Rate", "num"], ["IGST exposed", "num"], ["Why", ""]].forEach(function (h) { hr.appendChild(el("th", h[1], h[0])); });
@@ -381,6 +395,7 @@
       tb.appendChild(tr);
     });
     t.appendChild(tb);
+    labelCells(t);
     wrap.appendChild(t);
     out.appendChild(wrap);
   }

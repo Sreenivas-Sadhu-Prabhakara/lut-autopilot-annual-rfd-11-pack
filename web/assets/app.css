@@ -104,3 +104,24 @@ pre.pack { white-space: pre-wrap; word-break: break-word; max-height: 560px; ove
 .ready-banner { font-weight: 700; margin: 14px 0 0; }
 .ready-banner.yes { color: var(--ok); }
 .ready-banner.no { color: var(--bad); }
+
+/* Tables on a phone: one block per row, each cell under its own label, so that
+   no date, amount or button sits off the edge of the screen. */
+@media (max-width: 640px) {
+  table.breakdown, table.breakdown tbody, table.breakdown tr, table.breakdown td { display: block; min-width: 0; }
+  table.breakdown thead { display: none; }
+  table.breakdown tbody tr { border: 1px solid var(--line); border-radius: var(--radius); margin: 0 0 10px; padding: 6px 0; }
+  table.breakdown tbody td, table.breakdown tbody td.num { position: relative; border: 0; padding: 4px 12px 4px 38%;
+    min-height: 1.7em; text-align: left; overflow-wrap: anywhere; }
+  table.breakdown tbody td::before { content: attr(data-label); position: absolute; left: 12px; width: 32%;
+    font-family: var(--sans); font-size: .76rem; color: var(--ink-2); }
+  .entity table button { margin-left: 0; }
+}
+
+/* The paper has no scroll bar: print the whole pack, and every column. */
+@media print {
+  .tabs, .flash, .alertbar, .hero .lede, .entity button, table.board td.acts { display: none; }
+  pre.pack { max-height: none; overflow: visible; }
+  .tablewrap { overflow: visible; }
+  table.board { min-width: 0; font-size: .78rem; }
+}
